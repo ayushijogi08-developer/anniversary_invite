@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-maroon: #5A1526;
+  --color-ivory: #F4E7D3;
+  --color-gold: #C9A24B;
+  --color-ink: #3A1A1A;
+
+  --font-couple: "Parisienne", cursive;
+  --font-heading: "Fraunces", serif;
+  --font-body: "Mulish", sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background-color: #5A1526;
+    color: #3A1A1A;
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+}
