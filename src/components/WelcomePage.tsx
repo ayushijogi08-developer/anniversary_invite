@@ -41,17 +41,17 @@ export function WelcomePage({
         swayTweenRef.current = null;
         gsap.killTweensOf([heading, underline, frame, tapeL, tapeR, flowers]);
 
-        // Keep heading and photo visible underneath during page flips
+        // Keep heading, photo, and corner flower visible underneath during page flips
         gsap.set(heading, { autoAlpha: 1, y: 0 });
         gsap.set(frame, { autoAlpha: 1, y: 0, rotation: -2, scale: 1 });
+        gsap.set(flowers, { autoAlpha: 1, rotation: -90 });
 
         if (prefersReducedMotion) {
           gsap.set(underline, { drawSVG: '100%' });
-          gsap.set([tapeL, tapeR, flowers], { autoAlpha: 1, scale: 1, rotation: 0 });
+          gsap.set([tapeL, tapeR], { autoAlpha: 1, scale: 1, rotation: 0 });
         } else {
           gsap.set(underline, { drawSVG: '0%' });
           gsap.set([tapeL, tapeR], { autoAlpha: 0, scale: 1.18 });
-          gsap.set(flowers, { autoAlpha: 0, rotation: 0 });
         }
       };
 
@@ -68,13 +68,22 @@ export function WelcomePage({
 
       const tl = gsap.timeline();
 
-      // Small details animate after the turn (< 1.2s total)
-      tl.to(
-        underline,
-        { drawSVG: '100%', duration: 0.65, ease: 'power2.inOut' },
+      // Photo + attached flower settle in together (< 1.2s total)
+      tl.fromTo(
+        frame,
+        { y: -18, rotation: -6 },
+        { y: 0, rotation: -2, duration: 0.65, ease: 'back.out(1.4)' },
         0
       );
 
+      // Gold underline draws
+      tl.to(
+        underline,
+        { drawSVG: '100%', duration: 0.65, ease: 'power2.inOut' },
+        0.05
+      );
+
+      // Two tape strips press on
       tl.to(
         [tapeL, tapeR],
         {
@@ -84,29 +93,20 @@ export function WelcomePage({
           stagger: 0.1,
           ease: 'power2.out',
         },
-        0.18
+        0.35
       );
 
-      tl.to(
-        flowers,
-        {
-          autoAlpha: 1,
-          duration: 0.45,
-          ease: 'power1.out',
-        },
-        0.25
-      );
-
+      // Subtle 2deg sway around -90deg
       swayTweenRef.current = gsap.fromTo(
         flowers,
-        { rotation: -2 },
+        { rotation: -92 },
         {
-          rotation: 2,
+          rotation: -88,
           duration: 3.2,
           repeat: -1,
           yoyo: true,
           ease: 'sine.inOut',
-          delay: 0.7,
+          delay: 0.65,
         }
       );
 
@@ -143,21 +143,6 @@ export function WelcomePage({
             'linear-gradient(90deg, rgba(58,26,26,0.2) 0%, rgba(58,26,26,0.04) 7%, rgba(255,255,255,0) 94%, rgba(58,26,26,0.12) 100%)',
         }}
       />
-
-      {/* Corner flowers (sways 2deg slowly) */}
-      <div
-        ref={flowersRef}
-        className="pointer-events-none absolute left-3 top-3 z-20 h-28 w-28 opacity-0"
-        style={{ transformOrigin: 'top left' }}
-      >
-        <SafeImage
-          src={INVITE_DATA.images.flowersCorner}
-          alt=""
-          fallbackColor="#C9A24B"
-          className="h-full w-full object-contain"
-          fallbackClassName="rounded-br-3xl opacity-30"
-        />
-      </div>
 
       {/* Safe content area >= 24px from all artboard edges */}
       <div className="relative z-10 flex h-full w-full flex-col items-center justify-between px-6 pt-16 pb-[84px] text-center">
@@ -225,6 +210,21 @@ export function WelcomePage({
                 alt={`${INVITE_DATA.couple.displayNames} wedding`}
                 fallbackColor="#5A1526"
                 className="h-full w-full object-cover object-top"
+              />
+            </div>
+
+            {/* Bottom-left corner flowers hugging the frame (~110px wide, -90deg, ~25px overlap) */}
+            <div
+              ref={flowersRef}
+              className="pointer-events-none absolute -bottom-[38px] -left-[44px] z-20 h-[110px] w-[110px]"
+              style={{ transformOrigin: 'center center' }}
+            >
+              <SafeImage
+                src={INVITE_DATA.images.flowersCorner}
+                alt=""
+                fallbackColor="#C9A24B"
+                className="h-full w-full object-contain drop-shadow-[0_6px_12px_rgba(58,26,26,0.3)]"
+                fallbackClassName="rounded-br-3xl opacity-30"
               />
             </div>
 
